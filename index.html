@@ -3,9 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Agent-agnostic skills for autonomous edge and hardware/software product synthesis.">
+  <meta name="description" content="15 agent-agnostic skills for autonomous synthesis — web apps, APIs, event engines, specs, secrets, and recursive self-improvement. Install with npx skills.">
   <meta name="theme-color" content="#101820">
-  <title>Agentic Framework Skills</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Agentic Framework Skills">
+  <meta property="og:description" content="15 autonomous, agent-agnostic skills: synthesis engines, domain engines, a runtime engine, and a ruleset.">
+  <meta property="og:url" content="https://agentic-framework-skills.github.io/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101820'/%3E%3Cpath d='M18 44 L32 18 L46 44 M24 36 H40' stroke='%2370e1c1' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>Agentic Framework Skills — 15 autonomous agent skills</title>
   <style>
     :root {
       color-scheme: dark;
@@ -15,121 +21,266 @@
       --muted: #a7b8c2;
       --accent: #70e1c1;
       --line: #2b3c48;
+      --synth: #70e1c1;
+      --domain: #8ec5ff;
+      --runtime: #ffb86b;
+      --ruleset: #d3a6ff;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
     a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
-    header { padding: 88px 0 64px; border-bottom: 1px solid var(--line); }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--accent); color: #10251f; padding: 8px 14px; z-index: 10; }
+    .skip:focus { left: 8px; top: 8px; }
+    .topbar { border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; justify-content: space-between; padding: 14px 0; }
+    .brand { font-weight: 750; letter-spacing: -.01em; }
+    .brand span { color: var(--accent); }
+    nav ul { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; }
+    nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+    nav a:hover { color: var(--text); }
+    header.hero { padding: 72px 0 56px; border-bottom: 1px solid var(--line); }
     .eyebrow { color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
     h1 { max-width: 760px; margin: 16px 0; font-size: clamp(2.7rem, 7vw, 5.3rem); line-height: 1.02; letter-spacing: -.055em; }
     .intro { max-width: 670px; margin: 0; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.25rem); }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
     .button { display: inline-block; padding: 10px 16px; border: 1px solid var(--line); border-radius: 7px; text-decoration: none; font-weight: 650; }
     .button.primary { border-color: var(--accent); background: var(--accent); color: #10251f; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 30px; color: var(--muted); font-size: .95rem; }
+    .stats strong { color: var(--text); }
     main { padding: 54px 0 76px; }
+    section + section { margin-top: 64px; }
     .section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; margin-bottom: 22px; }
     h2 { margin: 0; font-size: 1.65rem; letter-spacing: -.025em; }
     .section-heading p { margin: 0; color: var(--muted); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .filters button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+    .filters button[aria-pressed="true"] { color: #10251f; background: var(--accent); border-color: var(--accent); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; }
-    .card { min-height: 168px; padding: 20px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
-    .card h3 { margin: 0 0 9px; font-size: 1.08rem; }
+    .card { min-height: 168px; padding: 20px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); display: flex; flex-direction: column; }
+    .card[hidden] { display: none; }
+    .card h3 { margin: 0 0 6px; font-size: 1.08rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .card h3 a { text-decoration-color: var(--accent); text-underline-offset: 4px; }
-    .card p { margin: 0; color: var(--muted); font-size: .95rem; }
-    footer { padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .95rem; flex: 1; }
+    .badge { font-size: .68rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+    .badge.synthesis { color: var(--synth); }
+    .badge.domain { color: var(--domain); }
+    .badge.runtime { color: var(--runtime); }
+    .badge.ruleset { color: var(--ruleset); }
+    .install { margin-top: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #0d151d; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; color: var(--muted); overflow-x: auto; white-space: nowrap; }
+    .install code::before { content: "$ "; color: var(--accent); }
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+    .cat-card { padding: 18px 20px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+    .cat-card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .cat-card p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .cat-card .members { margin-top: 8px; font-size: .85rem; color: var(--text); }
+    footer { padding: 26px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
     footer a { color: var(--accent); }
-    @media (max-width: 600px) { header { padding: 64px 0 48px; } main { padding: 42px 0 56px; } }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
+    @media (max-width: 600px) { header.hero { padding: 56px 0 44px; } main { padding: 42px 0 56px; } }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-  <header>
+  <a class="skip" href="#skills-heading">Skip to skills</a>
+  <div class="topbar">
+    <div class="wrap">
+      <div class="brand">agentic-framework<span>-skills</span></div>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#categories">Categories</a></li>
+          <li><a href="#research">Research</a></li>
+          <li><a href="https://github.com/agentic-framework-skills">GitHub</a></li>
+          <li><a href="https://github.com/sponsors/jeanmachuca">Sponsor</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <header class="hero">
     <div class="wrap">
       <div class="eyebrow">Agentic Framework Skills</div>
       <h1>Practical skills for building with agents.</h1>
       <p class="intro">A curated collection of autonomous, agent-agnostic skills for edge and hardware/software product synthesis. Explore the frameworks, adapt them to your workflow, and help make them better.</p>
       <div class="actions">
         <a class="button primary" href="https://github.com/agentic-framework-skills">Explore the organization</a>
-        <a class="button" href="https://github.com/agentic-framework-skills/agentic-framework-skills">Browse the core collection</a>
+        <a class="button" href="#skills">Browse the 15 skills</a>
+      </div>
+      <div class="stats">
+        <span><strong>15</strong> skills</span>
+        <span><strong>4</strong> categories</span>
+        <span><strong>MIT</strong> licensed</span>
+        <span>Install: <code>npx skills add agentic-framework-skills/&lt;NAME&gt;</code></span>
       </div>
     </div>
   </header>
   <main class="wrap">
-    <section aria-labelledby="skills-heading">
+    <section aria-labelledby="skills-heading" id="skills">
       <div class="section-heading">
         <h2 id="skills-heading">Explore the skills</h2>
-        <p>Focused tools for the full product lifecycle.</p>
+        <p>Focused tools for the full product lifecycle. <span id="count" aria-live="polite">15 skills</span></p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter skills by category">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="synthesis" aria-pressed="false">Synthesis Engine</button>
+        <button type="button" data-filter="domain" aria-pressed="false">Domain Engine</button>
+        <button type="button" data-filter="runtime" aria-pressed="false">Runtime Engine</button>
+        <button type="button" data-filter="ruleset" aria-pressed="false">Ruleset</button>
+      </div>
+      <div class="grid" id="skill-grid">
+        <article class="card" data-category="synthesis">
+          <h3><a href="https://github.com/agentic-framework-skills/AESEv2">AESEv2</a> <span class="badge synthesis">Synthesis</span></h3>
+          <p>Autonomous Astro &amp; Cloudflare Edge Synthesis Engine — complete web apps on Workers/Pages, 100% Free Tier, built and pushed via the GitHub API.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/AESEv2</code></div>
+        </article>
+        <article class="card" data-category="synthesis">
+          <h3><a href="https://github.com/agentic-framework-skills/AQCESEv1">AQCESEv1</a> <span class="badge synthesis">Synthesis</span></h3>
+          <p>Autonomous QCObjects &amp; Cloudflare Edge Synthesis Engine — QCObjects 2.x PWAs with latest-version resolution, live spec refresh at INIT, and a QCObjects-compatible Worker adapter.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/AQCESEv1</code></div>
+        </article>
+        <article class="card" data-category="synthesis">
+          <h3><a href="https://github.com/agentic-framework-skills/AHSE">AHSE</a> <span class="badge synthesis">Synthesis</span></h3>
+          <p>Autonomous Hardware &amp; Software Product Synthesis Engine — full HW/SW product blueprints with real BOM, firmware, edge AI, cloud API, and UI/UX from zero context.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/AHSE</code></div>
+        </article>
+        <article class="card" data-category="synthesis">
+          <h3><a href="https://github.com/agentic-framework-skills/ABSEv1">ABSEv1</a> <span class="badge synthesis">Synthesis</span></h3>
+          <p>Autonomous Blueprint Synthesis Engine — the AESE methodology made infrastructure-agnostic: any user-declared stack, 5W2H, staged pipeline, IaC blueprints.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/ABSEv1</code></div>
+        </article>
+        <article class="card" data-category="synthesis">
+          <h3><a href="https://github.com/agentic-framework-skills/TASEv1">TASEv1</a> <span class="badge synthesis">Synthesis</span></h3>
+          <p>Autonomous TC39 API Synthesis Engine — serverless APIs from TC39 Stage 3 decorators, pure-logic handlers with CORS/auth/rate-limit/AJV/OpenAPI contracts and custom rule decorators; AUDIT/REFACTOR included.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/TASEv1</code></div>
+        </article>
+        <article class="card" data-category="synthesis">
+          <h3><a href="https://github.com/agentic-framework-skills/PDBEv1">PDBEv1</a> <span class="badge synthesis">Synthesis</span></h3>
+          <p>Autonomous Postgres Database Event Engine — single-flight loop, deduplicated queue, prerequisite-gated dispatch, SKIP LOCKED competing workers, bounded retries and DLQ; AUDIT/REFACTOR included.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/PDBEv1</code></div>
+        </article>
+        <article class="card" data-category="synthesis">
+          <h3><a href="https://github.com/agentic-framework-skills/EVEv1">EVEv1</a> <span class="badge synthesis">Synthesis</span></h3>
+          <p>Autonomous Event Engine (infrastructure-agnostic) — the event pattern on any declared store with probe-proven atomic claims; ports for scheduler, lock, queue, workers, and dispatch.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/EVEv1</code></div>
+        </article>
+        <article class="card" data-category="synthesis">
+          <h3><a href="https://github.com/agentic-framework-skills/CFEv1">CFEv1</a> <span class="badge synthesis">Synthesis</span></h3>
+          <p>Autonomous Cloudflare Event Engine (Free Tier) — Workers Cron + D1: one trigger demultiplexed, lease-CAS single-flight, conditional-update claims, HMAC callbacks.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/CFEv1</code></div>
+        </article>
+        <article class="card" data-category="synthesis">
+          <h3><a href="https://github.com/agentic-framework-skills/SBEv1">SBEv1</a> <span class="badge synthesis">Synthesis</span></h3>
+          <p>Autonomous Supabase Event Engine (Free Tier) — pg_cron orchestration, pg_net Edge-Function dispatch with Vault secrets, pause/resume-safe catch-up, Queues variant.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/SBEv1</code></div>
+        </article>
+        <article class="card" data-category="domain">
+          <h3><a href="https://github.com/agentic-framework-skills/SPECv1">SPECv1</a> <span class="badge domain">Domain</span></h3>
+          <p>Software Product Specification Engine — complete RFC 2119 product specs across 11 dedicated folders, with integrity/reliability/consistency/drift AUDIT.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/SPECv1</code></div>
+        </article>
+        <article class="card" data-category="domain">
+          <h3><a href="https://github.com/agentic-framework-skills/SECv1">SECv1</a> <span class="badge domain">Domain</span></h3>
+          <p>Infrastructure-Agnostic Secret Management Engine — redacted inventory, four-axis classification, zero-exposure extraction, and CI-wired provisioning.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/SECv1</code></div>
+        </article>
+        <article class="card" data-category="domain">
+          <h3><a href="https://github.com/agentic-framework-skills/RSIv1">RSIv1</a> <span class="badge domain">Domain</span></h3>
+          <p>Recursive Self-Improvement Engine — verifier-gated, zero-trust promotion loops for any generative model, stack, or modality (text, image, video, audio, 3D).</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/RSIv1</code></div>
+        </article>
+        <article class="card" data-category="domain">
+          <h3><a href="https://github.com/agentic-framework-skills/SKILLv1">SKILLv1</a> <span class="badge domain">Domain</span></h3>
+          <p>Meta-Skill for Authoring Skills — category-first design, canonical anatomy, source refresh, verification gauntlet, publication, and profile synchronization.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/SKILLv1</code></div>
+        </article>
+        <article class="card" data-category="runtime">
+          <h3><a href="https://github.com/agentic-framework-skills/OSMv6">OSMv6</a> <span class="badge runtime">Runtime</span></h3>
+          <p>Orchestrator Engine (Omnipresent State Machine) — continuous event machine: waterfall routing, async healing, and constrained reinforcement. No INIT pipeline.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/OSMv6</code></div>
+        </article>
+        <article class="card" data-category="ruleset">
+          <h3><a href="https://github.com/agentic-framework-skills/GHW">GHW</a> <span class="badge ruleset">Ruleset</span></h3>
+          <p>Git Workflow — always-applied rules: topic branches, no rebase, SemVer tags, and “sync git” semantics across repo work.</p>
+          <div class="install"><code>npx skills add agentic-framework-skills/GHW</code></div>
+        </article>
+      </div>
+    </section>
+    <section aria-labelledby="categories-heading" id="categories">
+      <div class="section-heading">
+        <h2 id="categories-heading">Skill categories</h2>
+        <p>The category describes the architecture; the title names the domain.</p>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-card">
+          <h3><span class="badge synthesis">Synthesis Engine</span></h3>
+          <p><code>WHAT → INIT</code> staged pipeline (`STAGE-100 → 700`) synthesizing a complete product autonomously, ending in a terminal code.</p>
+          <p class="members">AESEv2 · AQCESEv1 · AHSE · ABSEv1 · TASEv1 · PDBEv1 · EVEv1 · CFEv1 · SBEv1</p>
+        </div>
+        <div class="cat-card">
+          <h3><span class="badge domain">Domain Engine</span></h3>
+          <p>The same synthesis architecture applied to a domain artifact — specifications, secret governance, research programs, or new skills themselves.</p>
+          <p class="members">SPECv1 · SECv1 · RSIv1 · SKILLv1</p>
+        </div>
+        <div class="cat-card">
+          <h3><span class="badge runtime">Runtime Engine</span></h3>
+          <p>A continuous control plane that runs indefinitely, routing and healing events as they arrive. No pipeline, no terminal code.</p>
+          <p class="members">OSMv6</p>
+        </div>
+        <div class="cat-card">
+          <h3><span class="badge ruleset">Ruleset</span></h3>
+          <p>Always-applied working rules with no pipeline — they constrain how work happens rather than producing a deliverable.</p>
+          <p class="members">GHW</p>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="research-heading" id="research">
+      <div class="section-heading">
+        <h2 id="research-heading">Research</h2>
+        <p>Papers behind the engines, published open-access.</p>
       </div>
       <div class="grid">
         <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/agentic-framework-skills">Core collection</a></h3>
-          <p>Curated autonomous, agent-agnostic skills for edge and hardware/software product synthesis.</p>
+          <h3><a href="https://github.com/agentic-framework-research/drl-ai-orchestration">drl-ai-orchestration</a></h3>
+          <p>Paper repository for <em>Orchestrator Engine OSM V6</em> — deterministic, self-healing state-machine architecture for enterprise LLM intent routing. LaTeX source, CI-built PDF, CC-BY-4.0 paper text.</p>
+          <div class="install"><code>DOI 10.5281/zenodo.21961758</code></div>
         </article>
         <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/SKILLv1">SKILLv1</a></h3>
-          <p>Author new skills with category-first design, canonical anatomy, source refresh, verification, and publication guidance.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/TASEv1">TASEv1</a></h3>
-          <p>Serverless APIs synthesized from TC39 Stage 3 decorators — pure-logic handlers with composable CORS, auth, rate-limit, AJV, and OpenAPI contracts, custom rule decorators, and a defer-to-event bridge; AUDIT and incremental REFACTOR for existing APIs.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/PDBEv1">PDBEv1</a></h3>
-          <p>Durable event orchestration inside PostgreSQL — single-flight loop, deduplicated queue, prerequisite-gated dispatch, SKIP LOCKED competing workers, bounded retries, reaping, and dead-letter handling; AUDIT and incremental REFACTOR for existing automation.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/EVEv1">EVEv1</a></h3>
-          <p>The infrastructure-agnostic event engine — singleton orchestrator, deduplicated queue, prerequisite gating, and competing workers on any declared store with probe-proven atomic claims.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/CFEv1">CFEv1</a></h3>
-          <p>The event engine on Cloudflare Workers + D1 within Free Tier envelopes — one cron trigger, lease-CAS single-flight, conditional-update claims, HMAC callbacks.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/SBEv1">SBEv1</a></h3>
-          <p>The event engine on Supabase within Free Tier envelopes — pg_cron orchestration, pg_net Edge-Function dispatch with Vault secrets, pause/resume-safe catch-up.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/RSIv1">RSIv1</a></h3>
-          <p>A verifier-gated, zero-trust engine for recursive self-improvement across generative modalities.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/SECv1">SECv1</a></h3>
-          <p>Infrastructure-agnostic secret management with zero-exposure handling and CI-wired provisioning.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/AQCESEv1">AQCESEv1</a></h3>
-          <p>Synthesis workflows for autonomous QCObjects PWAs and Cloudflare edge applications.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/SPECv1">SPECv1</a></h3>
-          <p>A software product specification engine for architecture-agnostic product planning.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/ABSEv1">ABSEv1</a></h3>
-          <p>Architecture-agnostic blueprint synthesis using a structured 5W2H methodology.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/OSMv6">OSMv6</a></h3>
-          <p>An orchestration engine for unified workflow routing, asynchronous healing, and constrained reinforcement.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/GHW">GHW</a></h3>
-          <p>Git workflow guidance for topic branches, no-rebase collaboration, and semantic version tags.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/AHSE">AHSE</a></h3>
-          <p>Explore the organization's agentic hardware synthesis engine.</p>
-        </article>
-        <article class="card">
-          <h3><a href="https://github.com/agentic-framework-skills/AESEv2">AESEv2</a></h3>
-          <p>Explore the organization's latest architecture engineering synthesis engine.</p>
+          <h3><a href="https://github.com/agentic-framework-research">agentic-framework-research</a></h3>
+          <p>Sibling organization hosting the research artifacts (arXiv + Zenodo) behind the executable skills in this collection.</p>
+          <div class="install"><code>github.com/agentic-framework-research</code></div>
         </article>
       </div>
     </section>
   </main>
   <footer>
-<div class="wrap">Open source projects from <a href="https://github.com/agentic-framework-skills">agentic-framework-skills</a> · Created by <a href="https://github.com/jeanmachuca">jeanmachuca</a>.</div>
+    <div class="wrap">
+      <span>Open source projects from <a href="https://github.com/agentic-framework-skills">agentic-framework-skills</a> · Created by <a href="https://github.com/jeanmachuca">jeanmachuca</a></span>
+      <span>MIT licensed · <a href="https://github.com/sponsors/jeanmachuca">Sponsor</a></span>
+    </div>
   </footer>
+  <script>
+    (function () {
+      var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
+      var cards = Array.prototype.slice.call(document.querySelectorAll("#skill-grid .card"));
+      var count = document.getElementById("count");
+      function apply(filter) {
+        var visible = 0;
+        cards.forEach(function (card) {
+          var show = filter === "all" || card.getAttribute("data-category") === filter;
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        buttons.forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-filter") === filter));
+        });
+        count.textContent = visible + (visible === 1 ? " skill" : " skills");
+      }
+      buttons.forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.getAttribute("data-filter")); });
+      });
+    })();
+  </script>
 </body>
 </html>
